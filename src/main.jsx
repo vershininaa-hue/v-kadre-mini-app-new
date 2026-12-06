@@ -3546,7 +3546,7 @@ function App() {
                 latitude: "", longitude: "", imageFile: null,
               });
               setShowAddLocation(true);
-            }
+            }}
           >
             +
           </button>
