@@ -87,7 +87,7 @@ const demoPhotoByTitle = {
   "Ruski": "https://moscow-city.guide/upload/iblock/1d2/1d22ee2b2fa33ffdcd5c1fe04a6b5f43.jpg",
   "Северяне": "https://cdn.the-village.ru/the-village.ru/post_image-image/rm5FLrLwD-wqnDlYcmIoyQ-wide.jpg",
   "Mitzva Bar": "https://cdn.bg.ru/bg.ru/post_image-image/XVpgqlipvdOT0lajFp7Opg-article_opt.webp",
-  "Delicatessen": "https://delicatessen.bar/local/templates/main/img/og.jpg",
+  "Delicatessen": "https://delicatessen.bar/wp-content/uploads/2018/09/cropped-IMG_7321-2.jpg",
   "Белуга": "https://s0.rbk.ru/v6_top_pics/media/img/1/60/347785887351601.jpeg",
   "Sixty": "https://www.mcity.ru/images/rest/six3.jpg",
   "O2 Restaurant": "https://www.ok-magazine.ru/images/cache/2026/2/16/fit_795_547_false_crop_8192_4608_0_428_q90_3536941_9b33b323cf36f2c5780a67a6e.jpeg",
