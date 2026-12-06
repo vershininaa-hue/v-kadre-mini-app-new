@@ -1003,6 +1003,21 @@ const styles = `
     }
   }
 
+  .photoActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .photoActions .photoPicker {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+  }
+
   .moodSection { margin-top: 28px; }
   .moodHeading { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:14px; }
   .moodHeading .sectionTitle { margin:7px 0 0; }
@@ -2629,20 +2644,26 @@ function App() {
                   }
                 />
 
-                <label className="photoPicker">
+                <div className="photoActions">
+                  <label className="photoPicker">
+                    📷 Сделать фото
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handlePhotoSelect}
+                    />
+                  </label>
 
-                  📷 Выбрать
-                  фото из галереи
-
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={
-                      handlePhotoSelect
-                    }
-                  />
-
-                </label>
+                  <label className="photoPicker">
+                    ▧ Выбрать из галереи
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePhotoSelect}
+                    />
+                  </label>
+                </div>
 
                 {previewUrl && (
 
