@@ -1459,8 +1459,14 @@ function App() {
               "Красивое место для прогулки.",
 
             image:
-              item.image_url ||
-              FALLBACK_IMAGE,
+              /^(?:старый)?арбат$/.test(
+                String(item.name || "")
+                  .toLocaleLowerCase("ru")
+                  .replace(/ё/g, "е")
+                  .replace(/[^а-яa-z0-9]/g, "")
+              )
+                ? "https://commons.wikimedia.org/wiki/Special:FilePath/Arbat%20Street-Moscow.jpg?width=1200"
+                : item.image_url || FALLBACK_IMAGE,
 
             rating:
               item.rating ?? null,
@@ -1487,14 +1493,23 @@ function App() {
         // для них используем актуальные карточки с новыми фотографиями.
         // Также оставляем только одну запись с одинаковым названием
         // среди пользовательских локаций.
+        // Сравниваем названия в едином виде: «ё/е», кавычки,
+        // знаки препинания и слово «парк» не создают отдельные места.
+        const normalizeLocationTitle = (value) =>
+          String(value || "")
+            .toLocaleLowerCase("ru")
+            .replace(/ё/g, "е")
+            .replace(/^парк\s+/u, "")
+            .replace(/[^а-яa-z0-9]/g, "");
+
         const demoTitles = new Set(
           demoLocations.map((item) =>
-            String(item.title || "").trim().toLocaleLowerCase("ru")
+            normalizeLocationTitle(item.title)
           )
         );
         const seenTitles = new Set();
         const uniqueUserLocations = prepared.filter((item) => {
-          const title = String(item.title || "").trim().toLocaleLowerCase("ru");
+          const title = normalizeLocationTitle(item.title);
           if (!title || demoTitles.has(title) || seenTitles.has(title)) {
             return false;
           }
