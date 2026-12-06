@@ -29,6 +29,10 @@ const demoLocations = [
     rating: 4.8,
     emoji: "🌿",
     tags: ["прогулка", "свидание", "фото"],
+    moods: ["Романтика", "Спокойствие", "Прогулка"],
+    address: "Патриаршие пруды, Москва, Россия",
+    latitude: 55.7653,
+    longitude: 37.5927,
   },
   {
     id: "demo-2",
@@ -40,6 +44,10 @@ const demoLocations = [
     rating: 4.7,
     emoji: "🌆",
     tags: ["вид", "закат", "город"],
+    moods: ["Вдохновение", "Эстетика", "Прогулка"],
+    address: "Парк Зарядье, Москва, Россия",
+    latitude: 55.7517,
+    longitude: 37.6285,
   },
   {
     id: "demo-3",
@@ -51,7 +59,20 @@ const demoLocations = [
     rating: 4.9,
     emoji: "🌳",
     tags: ["парк", "прогулка", "природа"],
+    moods: ["Спокойствие", "Приключение", "Прогулка"],
+    address: "Парк Горького, Москва, Россия",
+    latitude: 55.7298,
+    longitude: 37.6012,
   },
+];
+
+const MOOD_OPTIONS = [
+  "Романтика",
+  "Спокойствие",
+  "Вдохновение",
+  "Приключение",
+  "Эстетика",
+  "Прогулка",
 ];
 
 function getUserId() {
@@ -288,6 +309,96 @@ const styles = `
   .filterButton.active {
     background: #202020;
     color: #fff;
+  }
+
+  .moodSection {
+    margin: 24px 0 18px;
+  }
+
+  .moodHeading {
+    margin: 0 0 5px;
+    font-size: 22px;
+    letter-spacing: -.6px;
+  }
+
+  .moodHint {
+    margin: 0 0 12px;
+    color: #8c857d;
+    font-size: 12px;
+  }
+
+  .moodChoices {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 1px 8px;
+    scrollbar-width: none;
+  }
+
+  .moodChoices::-webkit-scrollbar { display: none; }
+
+  .moodButton {
+    flex-shrink: 0;
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid #e8e2d9;
+    border-radius: 999px;
+    background: #fff;
+    color: #716a62;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .moodButton.active {
+    border-color: #202020;
+    background: #202020;
+    color: #fff;
+  }
+
+  .viewSwitch {
+    display: flex;
+    gap: 6px;
+    padding: 5px;
+    margin: 8px 0 12px;
+    border-radius: 15px;
+    background: #ebe7e0;
+  }
+
+  .viewSwitch button {
+    flex: 1;
+    min-height: 38px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: #777067;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .viewSwitch button.active {
+    background: #fff;
+    color: #202020;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+
+  .mapCanvas {
+    width: 100%;
+    height: min(62vh, 520px);
+    min-height: 340px;
+    overflow: hidden;
+    border-radius: 22px;
+    background: #e8e4dc;
+    z-index: 1;
+  }
+
+  .mapEmpty {
+    padding: 28px 20px;
+    border-radius: 18px;
+    background: #fff;
+    color: #817a72;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.5;
   }
 
   .resultInfo {
@@ -1001,6 +1112,81 @@ const styles = `
   }
 `;
 
+
+function MapView({ locations, onSelect }) {
+  const mapElement = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!mapElement.current || !window.L) return;
+
+    const moscowCenter = [55.751244, 37.618423];
+    const map = window.L.map(mapElement.current, {
+      center: moscowCenter,
+      zoom: 11,
+      scrollWheelZoom: false,
+    });
+
+    window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      maxZoom: 19,
+    }).addTo(map);
+
+    const points = locations.filter((item) =>
+      Number.isFinite(item.latitude) && Number.isFinite(item.longitude)
+    );
+
+    points.forEach((location) => {
+      const marker = window.L.circleMarker(
+        [location.latitude, location.longitude],
+        {
+          radius: 9,
+          color: "#fff",
+          weight: 3,
+          fillColor: "#292722",
+          fillOpacity: 1,
+        }
+      ).addTo(map);
+
+      marker.bindTooltip(location.title, { direction: "top", offset: [0, -8] });
+      marker.on("click", () => onSelect(location));
+    });
+
+    if (points.length > 1) {
+      const bounds = window.L.latLngBounds(
+        points.map((point) => [point.latitude, point.longitude])
+      );
+      map.fitBounds(bounds.pad(0.18), { maxZoom: 14 });
+    } else if (points.length === 1) {
+      map.setView([points[0].latitude, points[0].longitude], 14);
+    }
+
+    const refresh = () => map.invalidateSize();
+    window.setTimeout(refresh, 120);
+
+    return () => map.remove();
+  }, [locations, onSelect]);
+
+  const mappedCount = locations.filter((item) =>
+    Number.isFinite(item.latitude) && Number.isFinite(item.longitude)
+  ).length;
+
+  return (
+    <div>
+      <div ref={mapElement} className="mapCanvas" />
+      {mappedCount === 0 && (
+        <div className="mapEmpty">
+          У этих мест пока нет координат. Добавь адрес, широту и долготу при создании локации — и она появится на карте.
+        </div>
+      )}
+      {mappedCount > 0 && mappedCount < locations.length && (
+        <div className="resultInfo">
+          На карте отмечено: {mappedCount} из {locations.length}. У остальных мест пока нет координат.
+        </div>
+      )}
+    </div>
+  );
+}
+
 function App() {
   const [active, setActive] =
     React.useState("home");
@@ -1029,6 +1215,12 @@ function App() {
   const [activeFilter, setActiveFilter] =
     React.useState("Все");
 
+  const [selectedMood, setSelectedMood] =
+    React.useState("Любое настроение");
+
+  const [viewMode, setViewMode] =
+    React.useState("feed");
+
   const [editingProfile, setEditingProfile] =
     React.useState(false);
 
@@ -1049,6 +1241,10 @@ function App() {
       emoji: "📍",
       tags: "",
       rating: "5",
+      moods: "Прогулка",
+      address: "",
+      latitude: "",
+      longitude: "",
       imageFile: null,
     });
 
@@ -1122,7 +1318,7 @@ function App() {
       } = await supabase
         .from("locations")
         .select(
-          "id, created_at, name, description, emoji, moods, tags, rating, image_url, user_added"
+          "id, created_at, name, description, emoji, moods, tags, rating, image_url, user_added, address, latitude, longitude"
         )
         .order("created_at", {
           ascending: false,
@@ -1166,6 +1362,15 @@ function App() {
               Array.isArray(item.tags)
                 ? item.tags
                 : [],
+
+            moods:
+              Array.isArray(item.moods)
+                ? item.moods
+                : [],
+
+            address: item.address || "",
+            latitude: item.latitude == null ? null : Number(item.latitude),
+            longitude: item.longitude == null ? null : Number(item.longitude),
           }));
 
         setLocations(
@@ -1421,6 +1626,15 @@ function App() {
 
             tags,
 
+            moods: newLocation.moods
+              .split(",")
+              .map((mood) => mood.trim())
+              .filter(Boolean),
+
+            address: newLocation.address.trim() || null,
+            latitude: newLocation.latitude === "" ? null : Number(newLocation.latitude),
+            longitude: newLocation.longitude === "" ? null : Number(newLocation.longitude),
+
             rating:
               Number(
                 newLocation.rating
@@ -1468,6 +1682,15 @@ function App() {
           )
             ? data.tags
             : [],
+
+        moods:
+          Array.isArray(data.moods)
+            ? data.moods
+            : [],
+
+        address: data.address || "",
+        latitude: data.latitude == null ? null : Number(data.latitude),
+        longitude: data.longitude == null ? null : Number(data.longitude),
       };
 
       setLocations(
@@ -1483,6 +1706,10 @@ function App() {
         emoji: "📍",
         tags: "",
         rating: "5",
+        moods: "Прогулка",
+        address: "",
+        latitude: "",
+        longitude: "",
         imageFile: null,
       });
 
@@ -1719,9 +1946,18 @@ function App() {
                 )
           );
 
+        const moods = Array.isArray(location.moods)
+          ? location.moods
+          : [];
+
+        const matchesMood =
+          selectedMood === "Любое настроение" ||
+          moods.includes(selectedMood);
+
         return (
           matchesSearch &&
-          matchesFilter
+          matchesFilter &&
+          matchesMood
         );
       }
     );
@@ -1788,8 +2024,24 @@ function App() {
 
               </section>
 
+              <section className="moodSection">
+                <h2 className="moodHeading">Какое у тебя настроение?</h2>
+                <p className="moodHint">Подберём места под то, что хочется почувствовать</p>
+                <div className="moodChoices">
+                  {["Любое настроение", ...MOOD_OPTIONS].map((mood) => (
+                    <button
+                      key={mood}
+                      className={selectedMood === mood ? "moodButton active" : "moodButton"}
+                      onClick={() => setSelectedMood(mood)}
+                    >
+                      {mood}
+                    </button>
+                  ))}
+                </div>
+              </section>
+
               <h2 className="sectionTitle">
-                Популярные места
+                Места рядом с твоим настроением
               </h2>
 
               <div className="searchBox">
@@ -1838,6 +2090,21 @@ function App() {
 
               </div>
 
+              <div className="viewSwitch" role="group" aria-label="Способ просмотра мест">
+                <button
+                  className={viewMode === "feed" ? "active" : ""}
+                  onClick={() => setViewMode("feed")}
+                >
+                  Лента
+                </button>
+                <button
+                  className={viewMode === "map" ? "active" : ""}
+                  onClick={() => setViewMode("map")}
+                >
+                  Карта
+                </button>
+              </div>
+
               {!loading && (
                 <div className="resultInfo">
                   Найдено:{" "}
@@ -1862,6 +2129,13 @@ function App() {
                   другой запрос
                   или фильтр.
                 </div>
+
+              ) : viewMode === "map" ? (
+
+                <MapView
+                  locations={filteredLocations}
+                  onSelect={setSelectedLocation}
+                />
 
               ) : (
 
@@ -2538,6 +2812,59 @@ function App() {
 
                 <input
                   className="modalInput"
+                  placeholder="Настроения через запятую (например: Романтика, Эстетика)"
+                  value={newLocation.moods}
+                  onChange={(event) =>
+                    setNewLocation((current) => ({
+                      ...current,
+                      moods: event.target.value,
+                    }))
+                  }
+                />
+
+                <input
+                  className="modalInput"
+                  placeholder="Адрес места"
+                  value={newLocation.address}
+                  onChange={(event) =>
+                    setNewLocation((current) => ({
+                      ...current,
+                      address: event.target.value,
+                    }))
+                  }
+                />
+
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                  <input
+                    className="modalInput"
+                    type="number"
+                    step="any"
+                    placeholder="Широта"
+                    value={newLocation.latitude}
+                    onChange={(event) =>
+                      setNewLocation((current) => ({
+                        ...current,
+                        latitude: event.target.value,
+                      }))
+                    }
+                  />
+                  <input
+                    className="modalInput"
+                    type="number"
+                    step="any"
+                    placeholder="Долгота"
+                    value={newLocation.longitude}
+                    onChange={(event) =>
+                      setNewLocation((current) => ({
+                        ...current,
+                        longitude: event.target.value,
+                      }))
+                    }
+                  />
+                </div>
+
+                <input
+                  className="modalInput"
                   placeholder="Теги через запятую"
                   value={
                     newLocation.tags
@@ -2557,20 +2884,25 @@ function App() {
                   }
                 />
 
-                <label className="photoPicker">
-
-                  📷 Выбрать
-                  фото из галереи
-
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={
-                      handlePhotoSelect
-                    }
-                  />
-
-                </label>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                  <label className="photoPicker">
+                    📷 Сделать фото
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handlePhotoSelect}
+                    />
+                  </label>
+                  <label className="photoPicker">
+                    ▧ Выбрать из галереи
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePhotoSelect}
+                    />
+                  </label>
+                </div>
 
                 {previewUrl && (
 
