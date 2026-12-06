@@ -29,6 +29,7 @@ const demoLocations = [
     rating: 4.8,
     emoji: "🌿",
     tags: ["прогулка", "свидание", "фото"],
+    moods: ["Романтика", "Спокойствие", "Вдохновение"],
   },
   {
     id: "demo-2",
@@ -40,6 +41,7 @@ const demoLocations = [
     rating: 4.7,
     emoji: "🌆",
     tags: ["вид", "закат", "город"],
+    moods: ["Вдохновение", "Приключение", "Эстетика"],
   },
   {
     id: "demo-3",
@@ -51,6 +53,7 @@ const demoLocations = [
     rating: 4.9,
     emoji: "🌳",
     tags: ["парк", "прогулка", "природа"],
+    moods: ["Спокойствие", "Прогулка", "Перезагрузка"],
   },
 ];
 
@@ -999,6 +1002,20 @@ const styles = `
         28px 28px 0 0;
     }
   }
+
+  .moodSection { margin-top: 28px; }
+  .moodHeading { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:14px; }
+  .moodHeading .sectionTitle { margin:7px 0 0; }
+  .moodReset { border:1px solid #ded8cf; border-radius:999px; background:transparent; color:#777067; padding:9px 12px; font-size:11px; white-space:nowrap; cursor:pointer; }
+  .moodReset.active { background:#282722; border-color:#282722; color:#fff; }
+  .moodGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .moodCard { min-height:116px; padding:15px; display:flex; flex-direction:column; align-items:flex-start; gap:5px; text-align:left; border:1px solid #e8e2d9; border-radius:18px; background:#fffdfa; color:#282722; cursor:pointer; transition:border-color .2s,background .2s,transform .2s; }
+  .moodCard:active { transform:scale(.98); }
+  .moodCard.selected { background:#e8e2d8; border-color:#827766; box-shadow:inset 0 0 0 1px #827766; }
+  .moodEmoji { font-size:23px; line-height:1.1; color:#817565; }
+  .moodName { font-size:14px; font-weight:700; }
+  .moodNote { font-size:11px; color:#8d867d; }
+  @media (max-width:360px) { .moodCard { padding:12px; } .moodNote { font-size:10px; } }
 `;
 
 function App() {
@@ -1029,6 +1046,9 @@ function App() {
   const [activeFilter, setActiveFilter] =
     React.useState("Все");
 
+  const [selectedMood, setSelectedMood] =
+    React.useState("Любое настроение");
+
   const [editingProfile, setEditingProfile] =
     React.useState(false);
 
@@ -1048,6 +1068,7 @@ function App() {
       description: "",
       emoji: "📍",
       tags: "",
+      moods: "",
       rating: "5",
       imageFile: null,
     });
@@ -1165,6 +1186,10 @@ function App() {
             tags:
               Array.isArray(item.tags)
                 ? item.tags
+                : [],
+            moods:
+              Array.isArray(item.moods)
+                ? item.moods
                 : [],
           }));
 
@@ -1391,10 +1416,13 @@ function App() {
       const tags =
         newLocation.tags
           .split(",")
-          .map(
-            (tag) =>
-              tag.trim()
-          )
+          .map((tag) => tag.trim())
+          .filter(Boolean);
+
+      const moods =
+        newLocation.moods
+          .split(",")
+          .map((mood) => mood.trim())
           .filter(Boolean);
 
       const {
@@ -1420,6 +1448,7 @@ function App() {
               "📍",
 
             tags,
+            moods,
 
             rating:
               Number(
@@ -1463,10 +1492,12 @@ function App() {
           "📍",
 
         tags:
-          Array.isArray(
-            data.tags
-          )
+          Array.isArray(data.tags)
             ? data.tags
+            : [],
+        moods:
+          Array.isArray(data.moods)
+            ? data.moods
             : [],
       };
 
@@ -1482,6 +1513,7 @@ function App() {
         description: "",
         emoji: "📍",
         tags: "",
+        moods: "",
         rating: "5",
         imageFile: null,
       });
@@ -1665,6 +1697,15 @@ function App() {
         ]
     );
 
+  const moodOptions = [
+    { name: "Романтика", emoji: "♡", note: "для свидания и разговоров" },
+    { name: "Спокойствие", emoji: "☁", note: "чтобы выдохнуть" },
+    { name: "Вдохновение", emoji: "✳", note: "за новыми впечатлениями" },
+    { name: "Приключение", emoji: "↗", note: "исследовать город" },
+    { name: "Эстетика", emoji: "✧", note: "за красивыми кадрами" },
+    { name: "Прогулка", emoji: "⌁", note: "просто выйти из дома" },
+  ];
+
   const filterNames = [
     "Все",
     "Прогулка",
@@ -1719,9 +1760,14 @@ function App() {
                 )
           );
 
+        const moods = Array.isArray(location.moods) ? location.moods : [];
+        const matchesMood = selectedMood === "Любое настроение" ||
+          moods.some((mood) => String(mood).toLowerCase() === selectedMood.toLowerCase());
+
         return (
           matchesSearch &&
-          matchesFilter
+          matchesFilter &&
+          matchesMood
         );
       }
     );
@@ -1788,8 +1834,27 @@ function App() {
 
               </section>
 
+              <section className="moodSection">
+                <div className="moodHeading">
+                  <div>
+                    <div className="eyebrow">с чего начнём?</div>
+                    <h2 className="sectionTitle">Какое у тебя настроение?</h2>
+                  </div>
+                  <button className={selectedMood === "Любое настроение" ? "moodReset active" : "moodReset"} onClick={() => setSelectedMood("Любое настроение")}>Все места</button>
+                </div>
+                <div className="moodGrid">
+                  {moodOptions.map((mood) => (
+                    <button key={mood.name} className={selectedMood === mood.name ? "moodCard selected" : "moodCard"} onClick={() => { setSelectedMood(mood.name); setActiveFilter("Все"); }}>
+                      <span className="moodEmoji">{mood.emoji}</span>
+                      <span className="moodName">{mood.name}</span>
+                      <span className="moodNote">{mood.note}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
               <h2 className="sectionTitle">
-                Популярные места
+                {selectedMood === "Любое настроение" ? "Популярные места" : "Места под твоё настроение"}
               </h2>
 
               <div className="searchBox">
@@ -2534,6 +2599,13 @@ function App() {
                       })
                     )
                   }
+                />
+
+                <input
+                  className="modalInput"
+                  placeholder="Настроения через запятую (например: Романтика, Спокойствие)"
+                  value={newLocation.moods}
+                  onChange={(event) => setNewLocation((current) => ({ ...current, moods: event.target.value }))}
                 />
 
                 <input
