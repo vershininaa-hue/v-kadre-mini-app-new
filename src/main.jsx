@@ -47,7 +47,7 @@ const demoPhotoByTitle = {
   "Даниловский рынок": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%2C%20Danilovsky%20Market%2C%20Sept%202026%2005.jpg?width=1200",
   "Усачёвский рынок": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20Usachevsky%20market%202024-10%201729187419.webp?width=1200",
   "ГЭС-2": "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%93%D0%AD%D0%A1-2.jpg?width=1200",
-  "Красный Октябрь": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%2C%20Red%20October.jpg?width=1200"
+  "Красный Октябрь": "https://commons.wikimedia.org/wiki/Special:FilePath/Buildings%20of%20Red%20October%20confectionery%20on%20Bersenevskaya%20embankment.jpg?width=1200"
 };
 
 // Временные изображения для остальных мест: будут заменяться по мере подбора
