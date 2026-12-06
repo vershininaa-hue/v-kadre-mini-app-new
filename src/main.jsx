@@ -62,7 +62,21 @@ const demoPhotoByTitle = {
   "Измайловский парк": "https://commons.wikimedia.org/wiki/Special:FilePath/Izmaylovo%20Park%2001.jpg?width=1200",
   "Екатерининский парк": "https://commons.wikimedia.org/wiki/Special:FilePath/2019-07-27-3211-Moscow-Ekaterininsky-Park.jpg?width=1200",
   "Сад имени Баумана": "https://commons.wikimedia.org/wiki/Special:FilePath/Bauman%20Garden%20%282013-05-01%29%2001.jpg?width=1200",
-  "Флакон": "https://commons.wikimedia.org/wiki/Special:FilePath/Flacon%2020250207%20001.jpg?width=1200"
+  "Флакон": "https://commons.wikimedia.org/wiki/Special:FilePath/Flacon%2020250207%20001.jpg?width=1200",
+  "Третьяковская галерея": "https://commons.wikimedia.org/wiki/Special:FilePath/State%20Tretyakov%20Gallery%20Moscow.jpg?width=1200",
+  "Новая Третьяковка": "https://commons.wikimedia.org/wiki/Special:FilePath/20190516%20New%20Tretyakov%20Gallery.jpg?width=1200",
+  "Музей изобразительных искусств имени Пушкина": "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%97%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%93%D0%9C%D0%98%D0%98%20%D1%84%D0%B0%D1%81%D0%B0%D0%B4%20%D0%BF%D0%BE%20%D0%9C%D0%B0%D0%BB%20%D0%97%D0%BD%D0%B0%D0%BC%2001.jpg?width=1200",
+  "Винзавод": "https://commons.wikimedia.org/wiki/Special:FilePath/%22Paisajes%20humanos%22%2C%20fotograf%C3%ADa%20contempor%C3%A1nea%20Argentina%20en%20Mosc%C3%BA.%20%2818471946413%29.jpg?width=1200",
+  "Дом культуры «Стрелка»": "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%98%D0%BD%D1%81%D1%82%D0%B8%D1%82%D1%83%D1%82%20%D0%BC%D0%B5%D0%B4%D0%B8%D0%B0%20%D0%B0%D1%80%D1%85%D0%B8%D1%82%D0%B5%D0%BA%D1%82%D1%83%D1%80%D1%8B%20%D0%B4%D0%B8%D0%B7%D0%B0%D0%B9%D0%BD%D0%B0%20%D0%A1%D1%82%D1%80%D0%B5%D0%BB%D0%BA%D0%B0%20%D0%91%D0%B5%D1%80%D1%81%D0%B5%D0%BD%D0%B5%D0%B2%D1%81%D0%BA%D0%B0%D1%8F%20%D0%BD%D0%B0%D0%B1%D0%B5%D1%80%D0%B5%D0%B6%D0%BD%D0%B0%D1%8F.jpg?width=1200",
+  "Патриарший мост": "https://commons.wikimedia.org/wiki/Special:FilePath/View%20to%20the%20Patriarchal%20Bridge%20-%20Moscow.jpg?width=1200",
+  "Храм Христа Спасителя": "https://commons.wikimedia.org/wiki/Special:FilePath/Cathedral%20of%20Christ%20the%20Saviour%20from%20Bersenevskaya%20Embankment%20%2831144256500%29.jpg?width=1200",
+  "Московский зоопарк": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20Zoo%20Entrance.jpg?width=1200",
+  "Лужники": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow-Exterior%20of%20Luzhniki%20Stadium%20%281%29.jpg?width=1200",
+  "Московский международный деловой центр": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow-City%20skyline.jpg?width=1200",
+  "Смотровая площадка PANORAMA360": "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0.%20%D0%A1%D0%B8%D1%82%D0%B8.%20%D0%92%D0%B8%D0%B4%20%D1%81%20%D0%91%D0%B0%D1%88%D0%BD%D0%B8%20%D0%9E%D0%9A%D0%9E.jpg?width=1200",
+  "Болотная площадь": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20-%202026%20-%20Summer%20view%20of%20Bolotnaya%20Embankment.jpg?width=1200",
+  "Парк Фили": "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%A4%D0%B8%D0%BB%D0%B5%D0%B2%D1%81%D0%BA%D0%B0%D1%8F%20%D0%BD%D0%B0%D0%B1%D0%B5%D1%80%D0%B5%D0%B6%D0%BD%D0%B0%D1%8F.jpg?width=1200",
+  "Серебряный бор": "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%9B%D0%B5%D1%82%D0%BD%D0%B8%D0%B9%20%D0%BF%D0%BE%D0%BB%D0%B4%D0%B5%D0%BD%D1%8C.jpg?width=1200"
 };
 
 // Временные изображения для остальных мест: будут заменяться по мере подбора
