@@ -1743,7 +1743,7 @@ function App() {
       String(value || "")
         .toLocaleLowerCase("ru")
         .replace(/ё/g, "е")
-        .replace(/^парк\\s+/u, "")
+        .replace(/^парк\s+/u, "")
         .replace(/[^а-яa-z0-9]/g, "");
 
     try {
