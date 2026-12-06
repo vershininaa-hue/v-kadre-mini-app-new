@@ -36,6 +36,22 @@ const demoPhotoByTitle = {
   "Красная площадь": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%27s%20Red%20Square%2C%20Moscow%2C%20Russia.jpg?width=1200"
 };
 
+// Временные изображения для остальных мест: будут заменяться по мере подбора
+// проверенных фотографий именно этих локаций.
+const remainingDemoPhotos = [
+  "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1200&q=85",
+  "https://images.unsplash.com/photo-1523731407965-2430cd12f5e4?auto=format&fit=crop&w=1200&q=85",
+  "https://images.unsplash.com/photo-1473445361085-b9a07f55608b?auto=format&fit=crop&w=1200&q=85",
+  "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1200&q=85",
+  "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=85",
+  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=85",
+  "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=85",
+  "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=85",
+  "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1200&q=85",
+  "https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1200&q=85",
+  "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1200&q=85"
+];
+
 // Attribution / license pages:
 // Patriarch Ponds.jpg — https://commons.wikimedia.org/wiki/File:Patriarch_Ponds.jpg
 // Moscow - Zaryadye Park.jpg — https://commons.wikimedia.org/wiki/File:Moscow_-_Zaryadye_Park.jpg (CC BY 4.0)
@@ -104,7 +120,7 @@ const demoLocations = [
   id: `demo-${index + 1}`,
   title: place[0],
   description: place[1],
-  image: demoPhotoByTitle[place[0]] || FALLBACK_IMAGE,
+  image: demoPhotoByTitle[place[0]] || remainingDemoPhotos[index % remainingDemoPhotos.length],
   rating: place[8],
   emoji: place[2],
   tags: place[3],
