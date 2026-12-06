@@ -811,12 +811,19 @@ const styles = `
     display: grid;
     place-items: center;
 
+    overflow: hidden;
     border-radius: 50%;
 
     background: #d8cec1;
 
     font-size: 30px;
     font-weight: 800;
+  }
+
+  .profileAvatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .profileCard h1 {
@@ -1577,11 +1584,14 @@ function App() {
   const [sharedCollection, setSharedCollection] =
     React.useState(null);
 
+  const [friendUsername, setFriendUsername] = React.useState("");
+
   const [profile, setProfile] =
     React.useState({
       name: "Анастасия",
       username: "",
       bio: "",
+      avatar: "",
     });
 
   const [newLocation, setNewLocation] =
@@ -2286,6 +2296,58 @@ function App() {
     );
   }
 
+  function handleAvatarSelect(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Пожалуйста, выбери изображение.");
+      event.target.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const image = new Image();
+      image.onload = () => {
+        const canvas = document.createElement("canvas");
+        const maxSize = 420;
+        const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        const context = canvas.getContext("2d");
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const avatar = canvas.toDataURL("image/jpeg", 0.78);
+        setProfile((current) => ({ ...current, avatar }));
+        event.target.value = "";
+      };
+      image.onerror = () => alert("Не получилось открыть это изображение. Попробуй другое.");
+      image.src = reader.result;
+    };
+    reader.onerror = () => alert("Не удалось прочитать фотографию.");
+    reader.readAsDataURL(file);
+  }
+
+  function searchTelegramFriend() {
+    const username = friendUsername.replace(/^@+/, "").trim();
+    if (!username) {
+      alert("Введи Telegram username друга, например @username.");
+      return;
+    }
+    if (!/^[a-zA-Z0-9_]{5,32}$/.test(username)) {
+      alert("Проверь username: используй латинские буквы, цифры и подчёркивание.");
+      return;
+    }
+    window.open(`https://t.me/${username}`, "_blank", "noopener,noreferrer");
+  }
+
+  function inviteTelegramFriends() {
+    const url = window.location.origin + window.location.pathname;
+    const text = "Давай искать красивые места и собирать маршруты вместе в приложении «В кадре» ❤️";
+    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+    window.open(shareUrl, "_blank", "noopener,noreferrer");
+  }
+
   function saveProfile() {
     const cleanUsername =
       profile.username
@@ -2965,15 +3027,11 @@ function App() {
                   <div className="profileCard">
 
                     <div className="profileAvatar">
-                      {(
-                        profile.name ||
-                        "А"
-                      )
-                        .slice(
-                          0,
-                          1
-                        )
-                        .toUpperCase()}
+                      {profile.avatar ? (
+                        <img src={profile.avatar} alt="Аватар профиля" />
+                      ) : (
+                        (profile.name || "А").slice(0, 1).toUpperCase()
+                      )}
                     </div>
 
                     <h1>
@@ -3075,6 +3133,25 @@ function App() {
                     <div className="profileEditor">
 
                       <label>
+                        Фотография профиля
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleAvatarSelect}
+                        />
+                      </label>
+
+                      {profile.avatar && (
+                        <button
+                          className="lightButton"
+                          style={{ width: "100%", marginBottom: 12 }}
+                          onClick={() => setProfile((current) => ({ ...current, avatar: "" }))}
+                        >
+                          Удалить фотографию
+                        </button>
+                      )}
+
+                      <label>
                         Имя
 
                         <input
@@ -3163,6 +3240,38 @@ function App() {
                     </div>
 
                   )}
+
+                  <section className="collectionsSection" style={{ marginTop: 18 }}>
+                    <div className="collectionsHeading">
+                      <h2>Найти друзей</h2>
+                    </div>
+                    <p style={{ color: "#777169", fontSize: 13, lineHeight: 1.5, margin: "0 0 12px" }}>
+                      Введи Telegram username друга, чтобы открыть его профиль в Telegram.
+                    </p>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 8 }}>
+                      <input
+                        className="modalInput"
+                        style={{ margin: 0 }}
+                        value={friendUsername}
+                        onChange={(event) => setFriendUsername(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") searchTelegramFriend();
+                        }}
+                        placeholder="@username"
+                        aria-label="Telegram username друга"
+                      />
+                      <button className="darkButton" onClick={searchTelegramFriend}>
+                        Найти
+                      </button>
+                    </div>
+                    <button
+                      className="lightButton"
+                      style={{ width: "100%", marginTop: 10 }}
+                      onClick={inviteTelegramFriends}
+                    >
+                      Пригласить друзей в «В кадре»
+                    </button>
+                  </section>
 
                   <section className="collectionsSection">
                     <div className="collectionsHeading">
