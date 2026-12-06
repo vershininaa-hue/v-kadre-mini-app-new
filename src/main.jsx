@@ -1775,7 +1775,7 @@ function App() {
           moods: Array.isArray(item.moods) ? item.moods : [],
           rating: item.rating ?? null,
           image_url: item.image || null,
-          user_added: false,
+          user_added: true,
           address: item.address || null,
           latitude: item.latitude ?? null,
           longitude: item.longitude ?? null,
