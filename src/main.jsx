@@ -54,7 +54,15 @@ const demoPhotoByTitle = {
   "Музей «Гараж»": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%2C%20Garage%20Museum%20building%20in%20Gorky%20Park%20%2831321518962%29.jpg?width=1200",
   "Московский планетарий": "https://commons.wikimedia.org/wiki/Special:FilePath/20260401%20Moscow%20planetarium.jpg?width=1200",
   "Чистые пруды": "https://commons.wikimedia.org/wiki/Special:FilePath/Chistye%20Prudy%20%284473046626%29.jpg?width=1200",
-  "Большой театр": "https://commons.wikimedia.org/wiki/Special:FilePath/Big%20Theatre%2C%20Moscow.jpg?width=1200"
+  "Большой театр": "https://commons.wikimedia.org/wiki/Special:FilePath/Big%20Theatre%2C%20Moscow.jpg?width=1200",
+  "ГУМ": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20-%20GUM%20at%20summer%20morning.jpg?width=1200",
+  "Никольская улица": "https://commons.wikimedia.org/wiki/Special:FilePath/2014%20Moscow%20Nikolskaya%20Street.JPG?width=1200",
+  "Кузнецкий Мост": "https://commons.wikimedia.org/wiki/Special:FilePath/KuznetskyMostStreetMoscow.jpg?width=1200",
+  "Парк Победы": "https://commons.wikimedia.org/wiki/Special:FilePath/6698%20-%20Moscow%20-%20Poklonnaya%20Hill.JPG?width=1200",
+  "Измайловский парк": "https://commons.wikimedia.org/wiki/Special:FilePath/Izmaylovo%20Park%2001.jpg?width=1200",
+  "Екатерининский парк": "https://commons.wikimedia.org/wiki/Special:FilePath/2019-07-27-3211-Moscow-Ekaterininsky-Park.jpg?width=1200",
+  "Сад имени Баумана": "https://commons.wikimedia.org/wiki/Special:FilePath/Bauman%20Garden%20%282013-05-01%29%2001.jpg?width=1200",
+  "Флакон": "https://commons.wikimedia.org/wiki/Special:FilePath/Flacon%2020250207%20001.jpg?width=1200"
 };
 
 // Временные изображения для остальных мест: будут заменяться по мере подбора
