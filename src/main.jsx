@@ -1451,8 +1451,16 @@ function App() {
             longitude: item.longitude == null ? null : Number(item.longitude),
           }));
 
+        // Не показываем старую пользовательскую копию «Красного Октября»,
+        // чтобы в каталоге оставалась одна карточка с актуальной фотографией.
+        const preparedWithoutOldRedOctober = prepared.filter(
+          (item) =>
+            String(item.title || "").trim().toLocaleLowerCase("ru") !==
+            "красный октябрь"
+        );
+
         setLocations([
-          ...prepared,
+          ...preparedWithoutOldRedOctober,
           ...demoLocations
         ]);
       }
