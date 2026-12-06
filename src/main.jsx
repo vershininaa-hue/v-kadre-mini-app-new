@@ -19,20 +19,33 @@ const supabase =
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1200&q=85";
 
-const demoPhotos = [
-  "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1200&q=85",
-  "https://images.unsplash.com/photo-1523731407965-2430cd12f5e4?auto=format&fit=crop&w=1200&q=85",
-  "https://images.unsplash.com/photo-1473445361085-b9a07f55608b?auto=format&fit=crop&w=1200&q=85",
-  "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1200&q=85",
-  "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=85",
-  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=85",
-  "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=85",
-  "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=85",
-  "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1200&q=85",
-  "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1200&q=85",
-  "https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1200&q=85",
-  "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1200&q=85"
-];
+// Реальные фотографии конкретных московских мест.
+// Источники и лицензии указаны в комментариях; изображения загружаются с Wikimedia Commons.
+const demoPhotoByTitle = {
+  "Патриаршие пруды": "https://commons.wikimedia.org/wiki/Special:FilePath/Patriarch%20Ponds.jpg?width=1200",
+  "Парк Зарядье": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20-%20Zaryadye%20Park.jpg?width=1200",
+  "Парк Горького": "https://commons.wikimedia.org/wiki/Special:FilePath/Central%20Park%20of%20Culture%20and%20Leisure%20named%20after.%20Gorky%201.jpg?width=1200",
+  "Музеон": "https://commons.wikimedia.org/wiki/Special:FilePath/20190516%20Muzeon%20park%2001.jpg?width=1200",
+  "Воробьёвы горы": "https://commons.wikimedia.org/wiki/Special:FilePath/View%20Sparrow%20hills.jpg?width=1600",
+  "ВДНХ": "https://commons.wikimedia.org/wiki/Special:FilePath/VDNKh%2C%20Moscow.jpg?width=1200",
+  "Коломенское": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20-%206-2026%20-%20in%20Kolomenskoe%20Park.jpg?width=1200",
+  "Царицыно": "https://commons.wikimedia.org/wiki/Special:FilePath/Tsaritsyno.jpg?width=1200",
+  "Парк Сокольники": "https://commons.wikimedia.org/wiki/Special:FilePath/Sokolniki%20Park%202023-05%201683984616.JPG?width=1200",
+  "Аптекарский огород": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20BotanicalGarden%202612.jpg?width=1200",
+  "Александровский сад": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20-%20Alexander%20Garden%20in%20summer.jpg?width=1200",
+  "Красная площадь": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%27s%20Red%20Square%2C%20Moscow%2C%20Russia.jpg?width=1200"
+};
+
+// Attribution / license pages:
+// Patriarch Ponds.jpg — https://commons.wikimedia.org/wiki/File:Patriarch_Ponds.jpg
+// Moscow - Zaryadye Park.jpg — https://commons.wikimedia.org/wiki/File:Moscow_-_Zaryadye_Park.jpg (CC BY 4.0)
+// VDNKh, Moscow.jpg — https://commons.wikimedia.org/wiki/File:VDNKh,_Moscow.jpg (CC BY 2.0)
+// Tsaritsyno.jpg — https://commons.wikimedia.org/wiki/File:Tsaritsyno.jpg
+// View Sparrow hills.jpg — https://commons.wikimedia.org/wiki/File:View_Sparrow_hills.jpg (CC BY-SA 4.0)
+// Kolomenskoe — https://commons.wikimedia.org/wiki/File:Moscow_-_6-2026_-_in_Kolomenskoe_Park.jpg (CC BY 4.0)
+// Alexander Garden — https://commons.wikimedia.org/wiki/File:Moscow_-_Alexander_Garden_in_summer.jpg (CC BY 4.0)
+// Red Square — https://commons.wikimedia.org/wiki/File:Moscow%27s_Red_Square,_Moscow,_Russia.jpg
+// Other file pages are available by searching the exact file title on Wikimedia Commons.
 
 const demoLocations = [
   ["Патриаршие пруды", "Тихие улочки, отражения старых фасадов в воде и ощущение маленького европейского города в центре Москвы.", "🌿", ["прогулка", "свидание", "вода"], ["Романтика", "Спокойствие", "Прогулка"], "Патриаршие пруды, Москва", 55.7653, 37.5927, 4.8],
@@ -91,7 +104,7 @@ const demoLocations = [
   id: `demo-${index + 1}`,
   title: place[0],
   description: place[1],
-  image: demoPhotos[index % demoPhotos.length],
+  image: demoPhotoByTitle[place[0]] || FALLBACK_IMAGE,
   rating: place[8],
   emoji: place[2],
   tags: place[3],
