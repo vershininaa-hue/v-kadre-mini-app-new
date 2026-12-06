@@ -47,7 +47,14 @@ const demoPhotoByTitle = {
   "Даниловский рынок": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%2C%20Danilovsky%20Market%2C%20Sept%202026%2005.jpg?width=1200",
   "Усачёвский рынок": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20Usachevsky%20market%202024-10%201729187419.webp?width=1200",
   "ГЭС-2": "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%93%D0%AD%D0%A1-2.jpg?width=1200",
-  "Красный Октябрь": "https://commons.wikimedia.org/wiki/Special:FilePath/Buildings%20of%20Red%20October%20confectionery%20on%20Bersenevskaya%20embankment.jpg?width=1200"
+  "Красный Октябрь": "https://commons.wikimedia.org/wiki/Special:FilePath/Buildings%20of%20Red%20October%20confectionery%20on%20Bersenevskaya%20embankment.jpg?width=1200",
+  "Новодевичий монастырь": "https://commons.wikimedia.org/wiki/Special:FilePath/Novodevichy%20convent.jpg?width=1200",
+  "Нескучный сад": "https://commons.wikimedia.org/wiki/Special:FilePath/20180528%20Neskuchny%20garden%2001.jpg?width=1200",
+  "ГЭС-2": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20-%202026%20-%20GES-2.jpg?width=1200",
+  "Музей «Гараж»": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%2C%20Garage%20Museum%20building%20in%20Gorky%20Park%20%2831321518962%29.jpg?width=1200",
+  "Московский планетарий": "https://commons.wikimedia.org/wiki/Special:FilePath/20260401%20Moscow%20planetarium.jpg?width=1200",
+  "Чистые пруды": "https://commons.wikimedia.org/wiki/Special:FilePath/Chistye%20Prudy%20%284473046626%29.jpg?width=1200",
+  "Большой театр": "https://commons.wikimedia.org/wiki/Special:FilePath/Big%20Theatre%2C%20Moscow.jpg?width=1200"
 };
 
 // Временные изображения для остальных мест: будут заменяться по мере подбора
