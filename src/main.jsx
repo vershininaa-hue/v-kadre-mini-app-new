@@ -250,9 +250,26 @@ function getUserId() {
   const telegramId =
     window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
 
-  return telegramId
-    ? String(telegramId)
-    : "telegram-demo-user";
+  if (telegramId) {
+    return String(telegramId);
+  }
+
+  // Резервный отдельный ID для открытия приложения вне Telegram.
+  let browserUserId = localStorage.getItem("v-kadre-browser-user-id");
+  if (!browserUserId) {
+    browserUserId =
+      "browser-" +
+      Date.now().toString(36) +
+      "-" +
+      Math.random().toString(36).slice(2);
+    localStorage.setItem("v-kadre-browser-user-id", browserUserId);
+  }
+
+  return browserUserId;
+}
+
+function getProfileStorageKey() {
+  return `v-kadre-profile-${getUserId()}`;
 }
 
 const styles = `
@@ -1628,27 +1645,38 @@ function App() {
 
   function loadProfile() {
     try {
-      const saved =
-        localStorage.getItem(
-          "v-kadre-profile"
-        );
+      const profileKey = getProfileStorageKey();
+      let saved = localStorage.getItem(profileKey);
+
+      // Переносим старый профиль этого браузера в персональное хранилище.
+      if (!saved) {
+        const oldSavedProfile = localStorage.getItem("v-kadre-profile");
+        if (oldSavedProfile) {
+          saved = oldSavedProfile;
+          localStorage.setItem(profileKey, oldSavedProfile);
+          localStorage.removeItem("v-kadre-profile");
+        }
+      }
 
       if (saved) {
-        const parsed =
-          JSON.parse(saved);
-
-        setProfile(
-          (current) => ({
+        const parsed = JSON.parse(saved);
+        setProfile((current) => ({
+          ...current,
+          ...parsed,
+        }));
+      } else {
+        const telegramUser =
+          window.Telegram?.WebApp?.initDataUnsafe?.user;
+        if (telegramUser?.first_name) {
+          setProfile((current) => ({
             ...current,
-            ...parsed,
-          })
-        );
+            name: telegramUser.first_name,
+            username: telegramUser.username || current.username,
+          }));
+        }
       }
     } catch (error) {
-      console.error(
-        "Ошибка загрузки профиля:",
-        error
-      );
+      console.error("Ошибка загрузки профиля:", error);
     }
   }
 
@@ -2366,10 +2394,8 @@ function App() {
     setProfile(next);
 
     localStorage.setItem(
-      "v-kadre-profile",
-      JSON.stringify(
-        next
-      )
+      getProfileStorageKey(),
+      JSON.stringify(next)
     );
 
     setEditingProfile(
