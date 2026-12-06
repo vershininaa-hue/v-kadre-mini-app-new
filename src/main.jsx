@@ -1588,6 +1588,7 @@ function App() {
 
   const [savingLocation, setSavingLocation] =
     React.useState(false);
+  const [editingLocationId, setEditingLocationId] = React.useState(null);
 
   const [search, setSearch] =
     React.useState("");
@@ -2058,52 +2059,23 @@ function App() {
           )
           .filter(Boolean);
 
-      const {
-        data,
-        error,
-      } =
-        await supabase
-          .from(
-            "locations"
-          )
-          .insert({
-            name:
-              newLocation.name.trim(),
-
-            description:
-              newLocation.description
-                .trim() ||
-              "Красивое место для прогулки.",
-
-            emoji:
-              newLocation.emoji
-                .trim() ||
-              "📍",
-
-            tags,
-
-            moods: newLocation.moods
-              .split(",")
-              .map((mood) => mood.trim())
-              .filter(Boolean),
-
-            address: newLocation.address.trim() || null,
-            latitude: newLocation.latitude === "" ? null : Number(newLocation.latitude),
-            longitude: newLocation.longitude === "" ? null : Number(newLocation.longitude),
-
-            rating:
-              Number(
-                newLocation.rating
-              ) || 5,
-
-            image_url:
-              imageUrl,
-
-            user_added:
-              true,
-          })
-          .select()
-          .single();
+      const payload = {
+        name: newLocation.name.trim(),
+        description: newLocation.description.trim() || "Красивое место для прогулки.",
+        emoji: newLocation.emoji.trim() || "📍",
+        tags,
+        moods: newLocation.moods.split(",").map((mood) => mood.trim()).filter(Boolean),
+        address: newLocation.address.trim() || null,
+        latitude: newLocation.latitude === "" ? null : Number(newLocation.latitude),
+        longitude: newLocation.longitude === "" ? null : Number(newLocation.longitude),
+        rating: Number(newLocation.rating) || 5,
+        ...(newLocation.imageFile || !editingLocationId ? { image_url: imageUrl } : {}),
+        user_added: true,
+      };
+      const query = editingLocationId
+        ? supabase.from("locations").update(payload).eq("id", editingLocationId)
+        : supabase.from("locations").insert(payload);
+      const { data, error } = await query.select().single();
 
       if (error) {
         throw error;
@@ -2156,15 +2128,18 @@ function App() {
         ]
       );
 
-      setMyLocationIds((current) => {
-        const next = [...current, prepared.id];
-        localStorage.setItem(
-          `v-kadre-my-locations-${getUserId()}`,
-          JSON.stringify(next)
-        );
-        return next;
-      });
-
+      if (editingLocationId) {
+        setLocations((current) => current.map((item) => item.id === prepared.id ? prepared : item));
+        setSelectedLocation(prepared);
+      } else {
+        setLocations((current) => [prepared, ...current]);
+        setMyLocationIds((current) => {
+          const next = [...current, prepared.id];
+          localStorage.setItem(`v-kadre-my-locations-${getUserId()}`, JSON.stringify(next));
+          return next;
+        });
+      }
+      setEditingLocationId(null);
       setNewLocation({
         name: "",
         description: "",
@@ -2178,13 +2153,8 @@ function App() {
         imageFile: null,
       });
 
-      setShowAddLocation(
-        false
-      );
-
-      alert(
-        "Локация добавлена ❤️"
-      );
+      setShowAddLocation(false);
+      alert(editingLocationId ? "Изменения сохранены ❤️" : "Локация добавлена ❤️");
     } catch (error) {
       console.error(
         "Ошибка добавления:",
@@ -2199,6 +2169,46 @@ function App() {
       setSavingLocation(
         false
       );
+    }
+  }
+
+  function startEditingLocation(location) {
+    if (!myLocationIds.includes(location.id)) return;
+    setEditingLocationId(location.id);
+    setNewLocation({
+      name: location.title || "",
+      description: location.description || "",
+      emoji: location.emoji || "📍",
+      tags: (location.tags || []).join(", "),
+      rating: String(location.rating || 5),
+      moods: (location.moods || []).join(", ") || "Прогулка",
+      address: location.address || "",
+      latitude: location.latitude == null ? "" : String(location.latitude),
+      longitude: location.longitude == null ? "" : String(location.longitude),
+      imageFile: null,
+    });
+    setPreviewUrl(location.image || "");
+    setSelectedLocation(null);
+    setShowAddLocation(true);
+  }
+
+  async function deleteLocation(location) {
+    if (!myLocationIds.includes(location.id)) return;
+    if (!window.confirm(`Удалить место «${location.title}»? Это действие нельзя отменить.`)) return;
+    try {
+      const { error } = await supabase.from("locations").delete().eq("id", location.id);
+      if (error) throw error;
+      setLocations((current) => current.filter((item) => item.id !== location.id));
+      setSelectedLocation(null);
+      setMyLocationIds((current) => {
+        const next = current.filter((id) => id !== location.id);
+        localStorage.setItem(`v-kadre-my-locations-${getUserId()}`, JSON.stringify(next));
+        return next;
+      });
+      alert("Локация удалена.");
+    } catch (error) {
+      console.error("Ошибка удаления локации:", error);
+      alert("Не удалось удалить место. Возможно, база данных пока не разрешает удаление. Напиши мне, и я помогу настроить доступ.");
     }
   }
 
@@ -2920,6 +2930,13 @@ function App() {
                                 Открыть →
                               </button>
 
+                              {myLocationIds.includes(location.id) && (
+                                <div className="cardActions">
+                                  <button className="openButton" onClick={() => startEditingLocation(location)}>Редактировать</button>
+                                  <button className="openButton" onClick={() => deleteLocation(location)}>Удалить</button>
+                                </div>
+                              )}
+
                               <button
                                 className={
                                   liked
@@ -3582,7 +3599,7 @@ function App() {
               <div className="modalBody">
 
                 <h2>
-                  Добавить локацию
+                  {editingLocationId ? "Редактировать локацию" : "Добавить локацию"}
                 </h2>
 
                 <input
@@ -3796,7 +3813,7 @@ function App() {
                 >
                   {savingLocation
                     ? "Загружаем фото и сохраняем…"
-                    : "Добавить локацию"}
+                    : editingLocationId ? "Сохранить изменения" : "Добавить локацию"}
                 </button>
 
               </div>
@@ -3926,6 +3943,13 @@ function App() {
                   )}
 
                 </div>
+
+                {myLocationIds.includes(selectedLocation.id) && (
+                  <div className="cardActions" style={{ marginTop: 16 }}>
+                    <button className="openButton" onClick={() => startEditingLocation(selectedLocation)}>Редактировать</button>
+                    <button className="openButton" onClick={() => deleteLocation(selectedLocation)}>Удалить место</button>
+                  </div>
+                )}
 
                 <button
                   className="darkButton"
