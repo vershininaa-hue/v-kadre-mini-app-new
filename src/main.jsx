@@ -3537,10 +3537,15 @@ function App() {
 
           <button
             className="navButton plus"
-            onClick={() =>
-              setShowAddLocation(
-                true
-              )
+            onClick={() => {
+              setEditingLocationId(null);
+              setPreviewUrl("");
+              setNewLocation({
+                name: "", description: "", emoji: "📍", tags: "",
+                rating: "5", moods: "Прогулка", address: "",
+                latitude: "", longitude: "", imageFile: null,
+              });
+              setShowAddLocation(true);
             }
           >
             +
