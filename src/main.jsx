@@ -1574,6 +1574,9 @@ function App() {
   const [sharedProfile, setSharedProfile] =
     React.useState(null);
 
+  const [sharedCollection, setSharedCollection] =
+    React.useState(null);
+
   const [profile, setProfile] =
     React.useState({
       name: "Анастасия",
@@ -1644,6 +1647,25 @@ function App() {
       new URLSearchParams(
         window.location.search
       );
+
+    const sharedCollectionData = params.get("collection");
+    if (sharedCollectionData) {
+      try {
+        const decoded = decodeURIComponent(
+          Array.from(atob(sharedCollectionData.replace(/-/g, "+").replace(/_/g, "/")))
+            .map((character) => "%" + character.charCodeAt(0).toString(16).padStart(2, "0"))
+            .join("")
+        );
+        const parsed = JSON.parse(decoded);
+        if (parsed && typeof parsed.name === "string" && Array.isArray(parsed.places)) {
+          setSharedCollection(parsed);
+          setActive("profile");
+          return;
+        }
+      } catch (error) {
+        console.error("Не удалось открыть подборку по ссылке:", error);
+      }
+    }
 
     const username =
       params.get("profile");
@@ -2138,6 +2160,69 @@ function App() {
         imageFile: file,
       })
     );
+  }
+
+  async function shareCollection(collection) {
+    const collectionPlaces = locations
+      .filter((location) => collection.locationIds.includes(location.id))
+      .map((location) => ({
+        title: location.title,
+        description: location.description || "",
+        image: location.image || FALLBACK_IMAGE,
+        emoji: location.emoji || "📍",
+        rating: location.rating ?? null,
+        tags: Array.isArray(location.tags) ? location.tags : [],
+        address: location.address || "",
+        latitude: Number.isFinite(location.latitude) ? location.latitude : null,
+        longitude: Number.isFinite(location.longitude) ? location.longitude : null,
+      }));
+
+    if (collectionPlaces.length === 0) {
+      alert("Добавь хотя бы одно место, прежде чем делиться подборкой.");
+      return;
+    }
+
+    const payload = {
+      name: collection.name,
+      description: collection.description || "",
+      places: collectionPlaces,
+    };
+
+    const encoded = btoa(
+      Array.from(new TextEncoder().encode(JSON.stringify(payload)))
+        .map((byte) => String.fromCharCode(byte))
+        .join("")
+    )
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/g, "");
+
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.searchParams.set("collection", encoded);
+    url.hash = "";
+
+    const shareText = `Подборка «${collection.name}» из приложения «В кадре»`;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: collection.name,
+          text: shareText,
+          url: url.toString(),
+        });
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url.toString());
+        alert("Ссылка на подборку скопирована ❤️");
+      } else {
+        window.prompt("Скопируй ссылку на подборку:", url.toString());
+      }
+    } catch (error) {
+      if (error?.name !== "AbortError") {
+        console.error("Ошибка отправки подборки:", error);
+        window.prompt("Скопируй ссылку на подборку:", url.toString());
+      }
+    }
   }
 
   function createCollection() {
@@ -2767,7 +2852,55 @@ function App() {
 
             <section className="profile">
 
-              {sharedProfile ? (
+              {sharedCollection ? (
+                <div className="profileCard">
+                  <div className="eyebrow">Подборка из «В кадре»</div>
+                  <h1>{sharedCollection.name}</h1>
+                  {sharedCollection.description && (
+                    <div className="profileBio">{sharedCollection.description}</div>
+                  )}
+                  <div className="collectionCardMeta">
+                    {sharedCollection.places.length} {sharedCollection.places.length === 1 ? "место" : "мест"}
+                  </div>
+
+                  <div className="collectionPlaces" style={{ marginTop: 18 }}>
+                    {sharedCollection.places.map((place, index) => (
+                      <article className="collectionPlace" key={`${place.title}-${index}`}>
+                        <img
+                          src={place.image || FALLBACK_IMAGE}
+                          alt={place.title}
+                          onError={(event) => { event.currentTarget.src = FALLBACK_IMAGE; }}
+                        />
+                        <div className="collectionPlaceInfo">
+                          <div>{place.title}</div>
+                          {place.address && (
+                            <div style={{ marginTop: 3, color: "#8a837b", fontSize: 10, fontWeight: 400 }}>
+                              {place.address}
+                            </div>
+                          )}
+                          {place.description && (
+                            <div style={{ marginTop: 4, color: "#6f6961", fontSize: 11, fontWeight: 400 }}>
+                              {place.description}
+                            </div>
+                          )}
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+
+                  <button
+                    className="darkButton"
+                    style={{ width: "100%", marginTop: 18 }}
+                    onClick={() => {
+                      setSharedCollection(null);
+                      setActive("home");
+                      window.history.replaceState({}, "", window.location.pathname);
+                    }}
+                  >
+                    Открыть «В кадре»
+                  </button>
+                </div>
+              ) : sharedProfile ? (
 
                 <div className="profileCard">
 
@@ -3113,13 +3246,20 @@ function App() {
                                   </div>
                                 )}
 
-                                <button
-                                  className="lightButton"
-                                  style={{ width: "100%", marginTop: 12 }}
-                                  onClick={() => deleteCollection(collection.id)}
-                                >
-                                  Удалить подборку
-                                </button>
+                                <div className="profileActions">
+                                  <button
+                                    className="darkButton"
+                                    onClick={() => shareCollection(collection)}
+                                  >
+                                    Поделиться ссылкой
+                                  </button>
+                                  <button
+                                    className="lightButton"
+                                    onClick={() => deleteCollection(collection.id)}
+                                  >
+                                    Удалить
+                                  </button>
+                                </div>
                               </div>
                             </article>
                           );
