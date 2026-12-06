@@ -1543,6 +1543,15 @@ function App() {
   const [locations, setLocations] =
     React.useState(demoLocations);
 
+  const [myLocationIds, setMyLocationIds] = React.useState(() => {
+    try {
+      const saved = localStorage.getItem(`v-kadre-my-locations-${getUserId()}`);
+      return saved ? JSON.parse(saved) : [];
+    } catch (error) {
+      return [];
+    }
+  });
+
   const [loading, setLoading] =
     React.useState(true);
 
@@ -2146,6 +2155,15 @@ function App() {
           ...current,
         ]
       );
+
+      setMyLocationIds((current) => {
+        const next = [...current, prepared.id];
+        localStorage.setItem(
+          `v-kadre-my-locations-${getUserId()}`,
+          JSON.stringify(next)
+        );
+        return next;
+      });
 
       setNewLocation({
         name: "",
@@ -3087,12 +3105,12 @@ function App() {
 
                         <strong>
                           {
-                            locations.length
+                            myLocationIds.length
                           }
                         </strong>
 
                         <span>
-                          локации
+                          мои локации
                         </span>
 
                       </div>
