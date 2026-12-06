@@ -33,7 +33,16 @@ const demoPhotoByTitle = {
   "Парк Сокольники": "https://commons.wikimedia.org/wiki/Special:FilePath/Sokolniki%20Park%202023-05%201683984616.JPG?width=1200",
   "Аптекарский огород": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20BotanicalGarden%202612.jpg?width=1200",
   "Александровский сад": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20-%20Alexander%20Garden%20in%20summer.jpg?width=1200",
-  "Красная площадь": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%27s%20Red%20Square%2C%20Moscow%2C%20Russia.jpg?width=1200"
+  "Красная площадь": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%27s%20Red%20Square%2C%20Moscow%2C%20Russia.jpg?width=1200",
+  "Сад «Эрмитаж»": "https://commons.wikimedia.org/wiki/Special:FilePath/Главный%20вход%20в%20Эрмитаж%20-%20panoramio.jpg?width=1200",
+  "ГУМ": "https://commons.wikimedia.org/wiki/Special:FilePath/GUM%20in%202024%2002.jpg?width=1200",
+  "Никольская улица": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20-%202026-2%20-%20Nikolskaya%20Street.jpg?width=1200",
+  "Кузнецкий Мост": "https://commons.wikimedia.org/wiki/Special:FilePath/Kuznetsky%20Most%20Moscow.jpg?width=1200",
+  "Крутицкое подворье": "https://commons.wikimedia.org/wiki/Special:FilePath/Krutitsy%20Metochion.jpg?width=1200",
+  "Новодевичий монастырь": "https://commons.wikimedia.org/wiki/Special:FilePath/Novodevichy%20convent.jpg?width=1200",
+  "Нескучный сад": "https://commons.wikimedia.org/wiki/Special:FilePath/20180528%20Neskuchny%20garden%2001.jpg?width=1200",
+  "Крымская набережная": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20-%202025%20-%20Crimean%20embankment%20on%20an%20autumn%20day.jpg?width=1200",
+  "Тверской бульвар": "https://commons.wikimedia.org/wiki/Special:FilePath/On%20Tverskoy%20Boulevard%2C%20Moscow%20in%20autumn.JPG?width=1200"
 };
 
 // Временные изображения для остальных мест: будут заменяться по мере подбора
