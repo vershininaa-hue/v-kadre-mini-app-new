@@ -1483,16 +1483,27 @@ function App() {
             longitude: item.longitude == null ? null : Number(item.longitude),
           }));
 
-        // Не показываем старую пользовательскую копию «Красного Октября»,
-        // чтобы в каталоге оставалась одна карточка с актуальной фотографией.
-        const preparedWithoutOldRedOctober = prepared.filter(
-          (item) =>
-            String(item.title || "").trim().toLocaleLowerCase("ru") !==
-            "красный октябрь"
+        // Убираем из базы старые копии демонстрационных карточек:
+        // для них используем актуальные карточки с новыми фотографиями.
+        // Также оставляем только одну запись с одинаковым названием
+        // среди пользовательских локаций.
+        const demoTitles = new Set(
+          demoLocations.map((item) =>
+            String(item.title || "").trim().toLocaleLowerCase("ru")
+          )
         );
+        const seenTitles = new Set();
+        const uniqueUserLocations = prepared.filter((item) => {
+          const title = String(item.title || "").trim().toLocaleLowerCase("ru");
+          if (!title || demoTitles.has(title) || seenTitles.has(title)) {
+            return false;
+          }
+          seenTitles.add(title);
+          return true;
+        });
 
         setLocations([
-          ...preparedWithoutOldRedOctober,
+          ...uniqueUserLocations,
           ...demoLocations
         ]);
       }
