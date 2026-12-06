@@ -1408,9 +1408,10 @@ function App() {
             longitude: item.longitude == null ? null : Number(item.longitude),
           }));
 
-        setLocations(
-          prepared
-        );
+        setLocations([
+          ...prepared,
+          ...demoLocations
+        ]);
       }
     } catch (error) {
       console.error(
