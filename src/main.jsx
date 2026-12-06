@@ -1739,106 +1739,142 @@ function App() {
       return;
     }
 
+    const normalizeLocationTitle = (value) =>
+      String(value || "")
+        .toLocaleLowerCase("ru")
+        .replace(/ё/g, "е")
+        .replace(/^парк\\s+/u, "")
+        .replace(/[^а-яa-z0-9]/g, "");
+
     try {
-      const {
-        data,
-        error,
-      } = await supabase
+      // Добавляем в базу демонстрационные места, которых там ещё нет.
+      // Это нужно, чтобы у каждой карточки был настоящий ID из Supabase
+      // и её можно было лайкать и добавлять в подборки.
+      const { data: existingRows, error: existingError } = await supabase
+        .from("locations")
+        .select("name");
+
+      if (existingError) throw existingError;
+
+      const existingNames = new Set(
+        (existingRows || [])
+          .map((item) => normalizeLocationTitle(item.name))
+          .filter(Boolean)
+      );
+
+      const missingDemoLocations = demoLocations.filter(
+        (item) => !existingNames.has(normalizeLocationTitle(item.title))
+      );
+
+      if (missingDemoLocations.length > 0) {
+        const rowsToInsert = missingDemoLocations.map((item) => ({
+          name: item.title,
+          description: item.description,
+          emoji: item.emoji || "📍",
+          tags: Array.isArray(item.tags) ? item.tags : [],
+          moods: Array.isArray(item.moods) ? item.moods : [],
+          rating: item.rating ?? null,
+          image_url: item.image || null,
+          user_added: false,
+          address: item.address || null,
+          latitude: item.latitude ?? null,
+          longitude: item.longitude ?? null,
+        }));
+
+        const { error: insertError } = await supabase
+          .from("locations")
+          .insert(rowsToInsert);
+
+        if (insertError) throw insertError;
+      }
+
+      const { data, error } = await supabase
         .from("locations")
         .select(
           "id, created_at, name, description, emoji, moods, tags, rating, image_url, user_added, address, latitude, longitude"
         )
-        .order("created_at", {
-          ascending: false,
-        });
+        .order("created_at", { ascending: false });
 
-      if (error) {
-        console.error(
-          "Ошибка загрузки locations:",
-          error
-        );
-        return;
-      }
+      if (error) throw error;
 
-      if (
-        Array.isArray(data) &&
-        data.length > 0
-      ) {
-        const prepared =
-          data.map((item) => ({
+      const demoByTitle = new Map(
+        demoLocations.map((item) => [
+          normalizeLocationTitle(item.title),
+          item,
+        ])
+      );
+      const seenTitles = new Set();
+      const demoIdToDatabaseId = new Map();
+
+      const prepared = (data || [])
+        .map((item) => {
+          const normalizedTitle = normalizeLocationTitle(item.name);
+          const demo = demoByTitle.get(normalizedTitle);
+
+          if (demo && !demoIdToDatabaseId.has(demo.id)) {
+            demoIdToDatabaseId.set(demo.id, item.id);
+          }
+
+          return {
             id: item.id,
-
-            title:
-              item.name ||
-              "Без названия",
-
+            title: demo?.title || item.name || "Без названия",
             description:
+              demo?.description ||
               item.description ||
               "Красивое место для прогулки.",
-
             image:
+              demo?.image ||
               getUserPhoto(item.name) ||
-              item.image_url || FALLBACK_IMAGE,
-
-            rating:
-              item.rating ?? null,
-
-            emoji:
-              item.emoji || "📍",
-
-            tags:
-              Array.isArray(item.tags)
-                ? item.tags
-                : [],
-
+              item.image_url ||
+              FALLBACK_IMAGE,
+            rating: demo?.rating ?? item.rating ?? null,
+            emoji: demo?.emoji || item.emoji || "📍",
+            tags: demo?.tags || (Array.isArray(item.tags) ? item.tags : []),
             moods:
-              Array.isArray(item.moods)
-                ? item.moods
-                : [],
-
-            address: item.address || "",
-            latitude: item.latitude == null ? null : Number(item.latitude),
-            longitude: item.longitude == null ? null : Number(item.longitude),
-          }));
-
-        // Убираем из базы старые копии демонстрационных карточек:
-        // для них используем актуальные карточки с новыми фотографиями.
-        // Также оставляем только одну запись с одинаковым названием
-        // среди пользовательских локаций.
-        // Сравниваем названия в едином виде: «ё/е», кавычки,
-        // знаки препинания и слово «парк» не создают отдельные места.
-        const normalizeLocationTitle = (value) =>
-          String(value || "")
-            .toLocaleLowerCase("ru")
-            .replace(/ё/g, "е")
-            .replace(/^парк\s+/u, "")
-            .replace(/[^а-яa-z0-9]/g, "");
-
-        const demoTitles = new Set(
-          demoLocations.map((item) =>
-            normalizeLocationTitle(item.title)
-          )
-        );
-        const seenTitles = new Set();
-        const uniqueUserLocations = prepared.filter((item) => {
-          const title = normalizeLocationTitle(item.title);
-          if (!title || demoTitles.has(title) || seenTitles.has(title)) {
-            return false;
-          }
-          seenTitles.add(title);
+              demo?.moods || (Array.isArray(item.moods) ? item.moods : []),
+            address: demo?.address || item.address || "",
+            latitude:
+              demo?.latitude ??
+              (item.latitude == null ? null : Number(item.latitude)),
+            longitude:
+              demo?.longitude ??
+              (item.longitude == null ? null : Number(item.longitude)),
+          };
+        })
+        .filter((item) => {
+          const normalizedTitle = normalizeLocationTitle(item.title);
+          if (!normalizedTitle || seenTitles.has(normalizedTitle)) return false;
+          seenTitles.add(normalizedTitle);
           return true;
         });
 
-        setLocations([
-          ...uniqueUserLocations,
-          ...demoLocations
-        ]);
+      // Сохраняем старые места в подборках: заменяем временные demo-ID
+      // на настоящие ID записей в Supabase.
+      if (demoIdToDatabaseId.size > 0) {
+        const collectionsKey = `v-kadre-collections-${getUserId()}`;
+        try {
+          const savedCollections = JSON.parse(
+            localStorage.getItem(collectionsKey) || "[]"
+          );
+          const updatedCollections = savedCollections.map((collection) => ({
+            ...collection,
+            locationIds: (collection.locationIds || []).map(
+              (id) => demoIdToDatabaseId.get(id) || id
+            ),
+          }));
+          localStorage.setItem(
+            collectionsKey,
+            JSON.stringify(updatedCollections)
+          );
+          setCollections(updatedCollections);
+        } catch (storageError) {
+          console.error("Не удалось обновить ID мест в подборках:", storageError);
+        }
       }
+
+      setLocations(prepared.length > 0 ? prepared : demoLocations);
     } catch (error) {
-      console.error(
-        "Supabase error:",
-        error
-      );
+      console.error("Ошибка загрузки или синхронизации locations:", error);
     } finally {
       setLoading(false);
     }
