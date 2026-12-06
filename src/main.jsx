@@ -28,16 +28,16 @@ const demoPhotoByTitle = {
   "Музеон": "https://commons.wikimedia.org/wiki/Special:FilePath/20190516%20Muzeon%20park%2001.jpg?width=1200",
   "Воробьёвы горы": "https://commons.wikimedia.org/wiki/Special:FilePath/View%20Sparrow%20hills.jpg?width=1600",
   "ВДНХ": "https://commons.wikimedia.org/wiki/Special:FilePath/VDNKh%2C%20Moscow.jpg?width=1200",
-  "Коломенское": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20-%206-2026%20-%20in%20Kolomenskoe%20Park.jpg?width=1200",
+  "Коломенское": "https://avatars.mds.yandex.net/i?id=ce2f53c4c26b746369004d84efe5844d_l-10918338-images-thumbs&n=13",
   "Царицыно": "https://commons.wikimedia.org/wiki/Special:FilePath/Tsaritsyno.jpg?width=1200",
-  "Парк Сокольники": "https://commons.wikimedia.org/wiki/Special:FilePath/Sokolniki%20Park%202023-05%201683984616.JPG?width=1200",
+  "Парк Сокольники": "https://avatars.mds.yandex.net/i?id=4f96acd0ee6524f2196c69c04f781fff_l-6494185-images-thumbs&n=13",
   "Аптекарский огород": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20BotanicalGarden%202612.jpg?width=1200",
   "Александровский сад": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20-%20Alexander%20Garden%20in%20summer.jpg?width=1200",
-  "Красная площадь": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%27s%20Red%20Square%2C%20Moscow%2C%20Russia.jpg?width=1200",
-  "Сад «Эрмитаж»": "https://commons.wikimedia.org/wiki/Special:FilePath/Главный%20вход%20в%20Эрмитаж%20-%20panoramio.jpg?width=1200",
+  "Красная площадь": "https://avatars.mds.yandex.net/i?id=fa54bd76226c27528adb7d5d1482a7e8_l-10113106-images-thumbs&n=13",
+  "Сад «Эрмитаж»": "https://avatars.mds.yandex.net/i?id=82467b594302bb1f360eb7d23c8b023f_l-5877286-images-thumbs&n=13",
   "ГУМ": "https://commons.wikimedia.org/wiki/Special:FilePath/GUM%20in%202024%2002.jpg?width=1200",
   "Никольская улица": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20-%202026-2%20-%20Nikolskaya%20Street.jpg?width=1200",
-  "Кузнецкий Мост": "https://commons.wikimedia.org/wiki/Special:FilePath/Kuznetsky%20Most%20Moscow.jpg?width=1200",
+  "Кузнецкий Мост": "https://resize.tripster.ru/YRiflhSs9S-LKFeZ8Olv1tvnVRo=/fit-in/1220x600/filters:no_upscale()/https://cdn.tripster.ru/photos/413208fa-aa74-4ea3-8133-23f6df28d12d.jpg",
   "Крутицкое подворье": "https://commons.wikimedia.org/wiki/Special:FilePath/Krutitsy%20Metochion.jpg?width=1200",
   "Новодевичий монастырь": "https://commons.wikimedia.org/wiki/Special:FilePath/Novodevichy%20convent.jpg?width=1200",
   "Нескучный сад": "https://commons.wikimedia.org/wiki/Special:FilePath/20180528%20Neskuchny%20garden%2001.jpg?width=1200",
@@ -51,9 +51,9 @@ const demoPhotoByTitle = {
   "Новодевичий монастырь": "https://commons.wikimedia.org/wiki/Special:FilePath/Novodevichy%20convent.jpg?width=1200",
   "Нескучный сад": "https://commons.wikimedia.org/wiki/Special:FilePath/20180528%20Neskuchny%20garden%2001.jpg?width=1200",
   "ГЭС-2": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20-%202026%20-%20GES-2.jpg?width=1200",
-  "Музей «Гараж»": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%2C%20Garage%20Museum%20building%20in%20Gorky%20Park%20%2831321518962%29.jpg?width=1200",
+  "Музей «Гараж»": "https://um.mos.ru/content/iblock/579/DSC_0062.jpg",
   "Московский планетарий": "https://commons.wikimedia.org/wiki/Special:FilePath/20260401%20Moscow%20planetarium.jpg?width=1200",
-  "Чистые пруды": "https://commons.wikimedia.org/wiki/Special:FilePath/Chistye%20Prudy%20%284473046626%29.jpg?width=1200",
+  "Чистые пруды": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/ЧИСТЫЕ_ПРУДЫ.jpg/1920px-ЧИСТЫЕ_ПРУДЫ.jpg",
   "Большой театр": "https://commons.wikimedia.org/wiki/Special:FilePath/Big%20Theatre%2C%20Moscow.jpg?width=1200",
   "ГУМ": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow%20-%20GUM%20at%20summer%20morning.jpg?width=1200",
   "Никольская улица": "https://commons.wikimedia.org/wiki/Special:FilePath/2014%20Moscow%20Nikolskaya%20Street.JPG?width=1200",
@@ -79,7 +79,38 @@ const demoPhotoByTitle = {
   "Серебряный бор": "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%9B%D0%B5%D1%82%D0%BD%D0%B8%D0%B9%20%D0%BF%D0%BE%D0%BB%D0%B4%D0%B5%D0%BD%D1%8C.jpg?width=1200",
   "Музей Москвы": "https://commons.wikimedia.org/wiki/Special:FilePath/Museum%20of%20Moscow%20-%20Proviantskie%20Sklady%20-%20view01.jpg?width=1200",
   "Artplay": "https://commons.wikimedia.org/wiki/Special:FilePath/ArtPlay%20-%20panoramio%20%281%29.jpg?width=1200",
-  "Депо на Лесной": "https://media2.vklybe.tv/places/5fb69609ac63d.png"
+  "Депо на Лесной": "https://kudamoscow.ru/uploads/7d494cdef8e4f9476abc387f49d92a34.jpg"
+};
+
+// Фотографии, выбранные пользователем. Подбираем их и для карточек из базы Supabase.
+const userPhotoAliases = {
+  арбат: "https://avatars.mds.yandex.net/get-vertis-journal/4469561/download_6.jpg_1735076682170/1098x1098",
+  старыйарбат: "https://avatars.mds.yandex.net/get-vertis-journal/4469561/download_6.jpg_1735076682170/1098x1098",
+  смотроваяплощадкамосквасити: "https://avatars.mds.yandex.net/i?id=264f4b71a43c56bcb2e1c6685a5e283e_l-4374294-images-thumbs&n=13",
+  москвасити: "https://avatars.mds.yandex.net/i?id=264f4b71a43c56bcb2e1c6685a5e283e_l-4374294-images-thumbs&n=13",
+  panorama360: "https://avatars.mds.yandex.net/i?id=264f4b71a43c56bcb2e1c6685a5e283e_l-4374294-images-thumbs&n=13",
+  паркраспресня: "https://mk.mrgcdn.ru/588a233692c8adac794255381f3a372f.jpeg",
+  краснаяпресня: "https://mk.mrgcdn.ru/588a233692c8adac794255381f3a372f.jpeg",
+  коломенское: "https://avatars.mds.yandex.net/i?id=ce2f53c4c26b746369004d84efe5844d_l-10918338-images-thumbs&n=13",
+  садэрмитаж: "https://avatars.mds.yandex.net/i?id=82467b594302bb1f360eb7d23c8b023f_l-5877286-images-thumbs&n=13",
+  сокольники: "https://avatars.mds.yandex.net/i?id=4f96acd0ee6524f2196c69c04f781fff_l-6494185-images-thumbs&n=13",
+  краснаяплощадь: "https://avatars.mds.yandex.net/i?id=fa54bd76226c27528adb7d5d1482a7e8_l-10113106-images-thumbs&n=13",
+  кузнецкиймост: "https://resize.tripster.ru/YRiflhSs9S-LKFeZ8Olv1tvnVRo=/fit-in/1220x600/filters:no_upscale()/https://cdn.tripster.ru/photos/413208fa-aa74-4ea3-8133-23f6df28d12d.jpg",
+  чистыепруды: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/ЧИСТЫЕ_ПРУДЫ.jpg/1920px-ЧИСТЫЕ_ПРУДЫ.jpg",
+  музейгараж: "https://um.mos.ru/content/iblock/579/DSC_0062.jpg",
+  депоналесной: "https://kudamoscow.ru/uploads/7d494cdef8e4f9476abc387f49d92a34.jpg",
+  измайловскийсад: "https://avatars.mds.yandex.net/i?id=c87093148b98fee8991a7c4f00f675b4_l-5292616-images-thumbs&n=13"
+};
+
+const getUserPhoto = (title) => {
+  const normalized = String(title || "")
+    .toLocaleLowerCase("ru")
+    .replace(/ё/g, "е")
+    .replace(/[^а-яa-z0-9]/g, "");
+  if (userPhotoAliases[normalized]) return userPhotoAliases[normalized];
+  if (normalized.includes("смотроваяплощадкамосквасити") || normalized.includes("panorama360")) return userPhotoAliases.panorama360;
+  if (normalized.includes("краснаяпресня")) return userPhotoAliases.краснаяпресня;
+  return null;
 };
 
 // Временные изображения для остальных мест: будут заменяться по мере подбора
@@ -1459,14 +1490,8 @@ function App() {
               "Красивое место для прогулки.",
 
             image:
-              /^(?:старый)?арбат$/.test(
-                String(item.name || "")
-                  .toLocaleLowerCase("ru")
-                  .replace(/ё/g, "е")
-                  .replace(/[^а-яa-z0-9]/g, "")
-              )
-                ? "https://commons.wikimedia.org/wiki/Special:FilePath/Arbat%20Street-Moscow.jpg?width=1200"
-                : item.image_url || FALLBACK_IMAGE,
+              getUserPhoto(item.name) ||
+              item.image_url || FALLBACK_IMAGE,
 
             rating:
               item.rating ?? null,
