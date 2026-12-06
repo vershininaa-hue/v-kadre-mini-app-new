@@ -955,6 +955,160 @@ const styles = `
     resize: vertical;
   }
 
+  .collectionsSection {
+    margin-top: 26px;
+  }
+
+  .collectionsHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 13px;
+  }
+
+  .collectionsHeading h2 {
+    margin: 0;
+    font-size: 22px;
+  }
+
+  .collectionCreateButton {
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 13px;
+    background: #202020;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+  }
+
+  .collectionForm {
+    display: grid;
+    gap: 9px;
+    margin-bottom: 14px;
+    padding: 15px;
+    border-radius: 18px;
+    background: #fff;
+  }
+
+  .collectionForm input,
+  .collectionForm textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e5e0d9;
+    border-radius: 12px;
+    background: #faf9f7;
+    outline: none;
+  }
+
+  .collectionForm textarea {
+    min-height: 65px;
+    resize: vertical;
+  }
+
+  .collectionGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+
+  .collectionCard {
+    overflow: hidden;
+    border-radius: 19px;
+    background: #fff;
+  }
+
+  .collectionCover {
+    width: 100%;
+    height: 125px;
+    object-fit: cover;
+    display: block;
+    background: #eee9e1;
+  }
+
+  .collectionCardBody {
+    padding: 13px;
+  }
+
+  .collectionCardTitle {
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .collectionCardDescription,
+  .collectionCardMeta {
+    margin-top: 5px;
+    color: #8a837b;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .collectionPlaces {
+    display: grid;
+    gap: 9px;
+    margin-top: 12px;
+  }
+
+  .collectionPlace {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 13px;
+    background: #f7f5f1;
+  }
+
+  .collectionPlace img {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+
+  .collectionPlaceInfo {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .collectionPlace button {
+    border: 0;
+    background: transparent;
+    color: #a29a90;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .collectionPicker {
+    display: grid;
+    gap: 8px;
+    margin-top: 15px;
+    padding: 14px;
+    border-radius: 16px;
+    background: #f5f3ef;
+  }
+
+  .collectionPicker button {
+    min-height: 40px;
+    border: 0;
+    border-radius: 11px;
+    background: #fff;
+    text-align: left;
+    padding: 0 12px;
+    cursor: pointer;
+  }
+
+  .collectionEmpty {
+    padding: 18px;
+    border-radius: 17px;
+    background: #fff;
+    color: #817a72;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
   .likedSection {
     margin-top: 24px;
   }
@@ -1371,6 +1525,28 @@ function App() {
   const [selectedLocation, setSelectedLocation] =
     React.useState(null);
 
+  const [collections, setCollections] = React.useState(() => {
+    try {
+      const saved = localStorage.getItem(`v-kadre-collections-${getUserId()}`);
+      return saved ? JSON.parse(saved) : [];
+    } catch (error) {
+      console.error("Ошибка загрузки подборок:", error);
+      return [];
+    }
+  });
+
+  const [showCollectionCreator, setShowCollectionCreator] =
+    React.useState(false);
+
+  const [newCollectionName, setNewCollectionName] =
+    React.useState("");
+
+  const [newCollectionDescription, setNewCollectionDescription] =
+    React.useState("");
+
+  const [showCollectionPicker, setShowCollectionPicker] =
+    React.useState(false);
+
   const [likedLocations, setLikedLocations] =
     React.useState({});
 
@@ -1425,6 +1601,17 @@ function App() {
     loadProfile();
     readSharedProfile();
   }, []);
+
+  React.useEffect(() => {
+    try {
+      localStorage.setItem(
+        `v-kadre-collections-${getUserId()}`,
+        JSON.stringify(collections)
+      );
+    } catch (error) {
+      console.error("Ошибка сохранения подборок:", error);
+    }
+  }, [collections]);
 
   function loadProfile() {
     try {
@@ -1950,6 +2137,67 @@ function App() {
         ...current,
         imageFile: file,
       })
+    );
+  }
+
+  function createCollection() {
+    const name = newCollectionName.trim();
+    if (!name) {
+      alert("Придумай название подборки");
+      return;
+    }
+
+    setCollections((current) => [
+      ...current,
+      {
+        id: `collection-${Date.now()}`,
+        name,
+        description: newCollectionDescription.trim(),
+        locationIds: [],
+        createdAt: new Date().toISOString(),
+      },
+    ]);
+    setNewCollectionName("");
+    setNewCollectionDescription("");
+    setShowCollectionCreator(false);
+  }
+
+  function addLocationToCollection(collectionId) {
+    if (!selectedLocation) return;
+
+    setCollections((current) =>
+      current.map((collection) =>
+        collection.id === collectionId
+          ? {
+              ...collection,
+              locationIds: collection.locationIds.includes(selectedLocation.id)
+                ? collection.locationIds
+                : [...collection.locationIds, selectedLocation.id],
+            }
+          : collection
+      )
+    );
+    setShowCollectionPicker(false);
+    alert("Место добавлено в подборку ❤️");
+  }
+
+  function removeLocationFromCollection(collectionId, locationId) {
+    setCollections((current) =>
+      current.map((collection) =>
+        collection.id === collectionId
+          ? {
+              ...collection,
+              locationIds: collection.locationIds.filter((id) => id !== locationId),
+            }
+          : collection
+      )
+    );
+  }
+
+  function deleteCollection(collectionId) {
+    if (!window.confirm("Удалить эту подборку?")) return;
+    setCollections((current) =>
+      current.filter((collection) => collection.id !== collectionId)
     );
   }
 
@@ -2783,6 +3031,103 @@ function App() {
 
                   )}
 
+                  <section className="collectionsSection">
+                    <div className="collectionsHeading">
+                      <h2>Мои подборки</h2>
+                      <button
+                        className="collectionCreateButton"
+                        onClick={() => setShowCollectionCreator((value) => !value)}
+                      >
+                        + Создать
+                      </button>
+                    </div>
+
+                    {showCollectionCreator && (
+                      <div className="collectionForm">
+                        <input
+                          value={newCollectionName}
+                          onChange={(event) => setNewCollectionName(event.target.value)}
+                          placeholder="Название, например «Идеальное свидание»"
+                          aria-label="Название подборки"
+                        />
+                        <textarea
+                          value={newCollectionDescription}
+                          onChange={(event) => setNewCollectionDescription(event.target.value)}
+                          placeholder="Короткое описание (необязательно)"
+                          aria-label="Описание подборки"
+                        />
+                        <div className="profileActions">
+                          <button className="darkButton" onClick={createCollection}>
+                            Создать подборку
+                          </button>
+                          <button className="lightButton" onClick={() => setShowCollectionCreator(false)}>
+                            Отмена
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {collections.length === 0 ? (
+                      <div className="collectionEmpty">
+                        Здесь будут твои маршруты и любимые места. Создай первую подборку — например, «Места для свиданий» или «Куда сходить с друзьями».
+                      </div>
+                    ) : (
+                      <div className="collectionGrid">
+                        {collections.map((collection) => {
+                          const collectionPlaces = locations.filter((location) =>
+                            collection.locationIds.includes(location.id)
+                          );
+                          const cover = collectionPlaces[0]?.image || FALLBACK_IMAGE;
+
+                          return (
+                            <article className="collectionCard" key={collection.id}>
+                              <img className="collectionCover" src={cover} alt="" />
+                              <div className="collectionCardBody">
+                                <div className="collectionCardTitle">{collection.name}</div>
+                                {collection.description && (
+                                  <div className="collectionCardDescription">{collection.description}</div>
+                                )}
+                                <div className="collectionCardMeta">
+                                  {collectionPlaces.length} {collectionPlaces.length === 1 ? "место" : "мест"}
+                                </div>
+
+                                {collectionPlaces.length > 0 && (
+                                  <div className="collectionPlaces">
+                                    {collectionPlaces.map((location) => (
+                                      <div className="collectionPlace" key={location.id}>
+                                        <img src={location.image} alt={location.title} />
+                                        <div
+                                          className="collectionPlaceInfo"
+                                          onClick={() => setSelectedLocation(location)}
+                                        >
+                                          {location.title}
+                                        </div>
+                                        <button
+                                          onClick={() => removeLocationFromCollection(collection.id, location.id)}
+                                          aria-label="Убрать место из подборки"
+                                        >
+                                          ×
+                                        </button>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+
+                                <button
+                                  className="lightButton"
+                                  style={{ width: "100%", marginTop: 12 }}
+                                  onClick={() => deleteCollection(collection.id)}
+                                >
+                                  Удалить подборку
+                                </button>
+                              </div>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </section>
+
                   {likedLocationList.length >
                     0 && (
 
@@ -3288,6 +3633,43 @@ function App() {
                   )}
 
                 </div>
+
+                <button
+                  className="darkButton"
+                  style={{ width: "100%", marginTop: 18 }}
+                  onClick={() => setShowCollectionPicker((value) => !value)}
+                >
+                  + Добавить в подборку
+                </button>
+
+                {showCollectionPicker && (
+                  <div className="collectionPicker">
+                    <strong>Выбери подборку</strong>
+                    {collections.length === 0 ? (
+                      <span style={{ color: "#817a72", fontSize: 12 }}>
+                        Сначала создай подборку в профиле.
+                      </span>
+                    ) : (
+                      collections.map((collection) => (
+                        <button
+                          key={collection.id}
+                          onClick={() => addLocationToCollection(collection.id)}
+                        >
+                          {collection.name}
+                          {collection.locationIds.includes(selectedLocation.id) ? " · уже добавлено" : ""}
+                        </button>
+                      ))
+                    )}
+                    <button onClick={() => {
+                      setShowCollectionPicker(false);
+                      setSelectedLocation(null);
+                      setActive("profile");
+                      setShowCollectionCreator(true);
+                    }}>
+                      + Создать новую подборку
+                    </button>
+                  </div>
+                )}
 
               </div>
 
